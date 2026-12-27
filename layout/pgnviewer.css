@@ -52,6 +52,15 @@
 	/* an auto column would keep the width of the last drawn board */
 	grid-template-columns: minmax(0, 1fr);
 	row-gap: 0;
+	padding: 0.4rem;
+	background-color: #fff;
+}
+.boarditem-moved{
+	animation: boarditem-moved 2s ease-out;
+}
+@keyframes boarditem-moved{
+	from { background-color: orange; }
+	to { background-color: #fff; }
 }
 .highlight {background-color: #F3F315;}
 

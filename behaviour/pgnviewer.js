@@ -432,7 +432,7 @@ function loadAjaxGame(gameid) {
 	countdownStop("BlackClock"+gameid);
 	countdownStop("WhiteClock"+gameid);
 
-	var fenAct = game[gameid].fen().split(" ");
+	var plyBefore = gameHistory[gameid] ? gameHistory[gameid].length : 0;
 
 	game[gameid].load_pgn(pgnData[gameid]["PGN"].join('\n'), {newline_char:'\n',sloppy:true});
 
@@ -447,20 +447,14 @@ function loadAjaxGame(gameid) {
 	$("#game"+gameid+"-data").html(getGametextButton(game[gameid], gameid));
 	gameHistory[gameid] = game[gameid].history({verbose: true});
 	var fenNew = game[gameid].fen().split(" ");
+	var plyAfter = gameHistory[gameid].length;
+
+	if (plyAfter !== plyBefore) {
+		if (plyAfter) goToMove(plyAfter - 1, gameid);
+		if (plyAfter > plyBefore) flashBoardMove(gameid);
+	}
 
 	if(pgnData[gameid]['Live'] == true){
-		if(fenAct[5] == fenNew[5]){
-			//goToMove(-1, gameid);
-			//console.log("move");
-		}else{
-	    if(fenNew[1]=='w'){
-	      goToMove((fenNew[5]*2)-3, gameid);
-	    }else{
-	      goToMove((fenNew[5]*2)-2, gameid);
-	    }
-			//console.log("notmove");
-		}
-
 		if(fenNew[1]=='w'){
 			if(pgnClockTicks(pgnData[gameid]["WhiteClock"])){
 				countdownStart("WhiteClock"+gameid, countdownParse(pgnData[gameid]["WhiteClock"]), countdownClock);
@@ -471,6 +465,16 @@ function loadAjaxGame(gameid) {
 			}
 		}
 	}
+}
+
+/*
+ * orange wash on the board block after a new half-move
+ */
+function flashBoardMove(gameid) {
+	var item = jQuery('#boardcont'+gameid);
+	item.removeClass('boarditem-moved');
+	if (item[0]) void item[0].offsetWidth;
+	item.addClass('boarditem-moved');
 }
 
 function pgnClockTicks(clock) {
