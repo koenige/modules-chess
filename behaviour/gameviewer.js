@@ -22,6 +22,8 @@ var playTimer = null;
 var playDelay = 2000;
 var followLive = true;
 var refreshTimer = null;
+var clockByPly = [];
+var pgnHasClocks = false;
 
 $(document).ready(function() {
 	board = new ChessBoard('board', {
@@ -94,6 +96,7 @@ function loadPgn(pgn) {
 	game = new Chess();
 	game.load_pgn(pgn, {newline_char: '\n', sloppy: true});
 	gameHistory = game.history({verbose: true});
+	readClocks(pgn);
 }
 
 function currentHalfMove() {
@@ -128,6 +131,7 @@ function goToHalfMove(halfMove, writeHash) {
 	board.position(game.fen());
 	markLastMove();
 	highlightMoveText(halfMove);
+	showClocks(halfMove);
 	followLive = (halfMove >= gameHistory.length);
 	if (writeHash) writeHalfMoveHash(halfMove);
 }
@@ -249,6 +253,7 @@ function applyLivePgn(pgn, live) {
 		else goToHalfMove(currentHalfMove(), false);
 	} else {
 		highlightMoveText(currentHalfMove());
+		showClocks(currentHalfMove());
 	}
 	var stillLive = (typeof live === 'undefined') ? pgnHasLiveResult(pgn) : !!live;
 	if (!stillLive) {
@@ -271,9 +276,92 @@ function updateClocksFromPgn(pgn) {
 	if (black) $('.BlackClock').text(black);
 }
 
+function readClocks(pgn) {
+	clockByPly = [{white: '', black: ''}];
+	pgnHasClocks = false;
+	var white = '';
+	var black = '';
+	var ply = 0;
+	var variant = 0;
+	var comment = '';
+	var inComment = false;
+	var token = '';
+	var text = String(pgn || '').replace(/^\s*(?:\[[^\]]*\]\s*)+/, ' ');
+	for (var i = 0; i < text.length; i++) {
+		var ch = text.charAt(i);
+		if (inComment) {
+			if (ch === '}') {
+				inComment = false;
+				var clk = comment.match(/\[%clk\s+([0-9:.]+)\]/);
+				if (clk && variant === 0 && ply > 0) {
+					pgnHasClocks = true;
+					if (ply % 2 === 1) white = clk[1];
+					else black = clk[1];
+				}
+				comment = '';
+				clockByPly[ply] = {white: white, black: black};
+			} else {
+				comment += ch;
+			}
+			continue;
+		}
+		if (ch === '{') {
+			if (isMainlineMove(token, variant)) {
+				ply++;
+				clockByPly[ply] = {white: white, black: black};
+			}
+			token = '';
+			inComment = true;
+			continue;
+		}
+		if (ch === '(') {
+			if (isMainlineMove(token, variant)) {
+				ply++;
+				clockByPly[ply] = {white: white, black: black};
+			}
+			token = '';
+			variant++;
+			continue;
+		}
+		if (ch === ')') {
+			token = '';
+			if (variant > 0) variant--;
+			continue;
+		}
+		if (/\s/.test(ch)) {
+			if (isMainlineMove(token, variant)) {
+				ply++;
+				clockByPly[ply] = {white: white, black: black};
+			}
+			token = '';
+			continue;
+		}
+		token += ch;
+	}
+	if (isMainlineMove(token, variant)) {
+		ply++;
+		clockByPly[ply] = {white: white, black: black};
+	}
+}
+
+function showClocks(halfMove) {
+	if (!pgnHasClocks) return;
+	var clocks = clockByPly[halfMove] || {white: '', black: ''};
+	$('.WhiteClock').text(clocks.white);
+	$('.BlackClock').text(clocks.black);
+}
+
 function pgnHeader(pgn, name) {
 	var match = String(pgn).match(new RegExp('\\[' + name + ' "([^"]*)"\\]'));
 	return match ? match[1] : '';
+}
+
+function isMainlineMove(token, variant) {
+	if (variant > 0 || !token) return false;
+	if (/^\d+\.+$/.test(token)) return false;
+	if (token === '1-0' || token === '0-1' || token === '1/2-1/2' || token === '*') return false;
+	if (token.charAt(0) === '$') return false;
+	return true;
 }
 
 function flashBoardMove() {
