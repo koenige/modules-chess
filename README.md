@@ -17,8 +17,12 @@ Multi-board viewer (ported from TYPO3 `ek_pgn_viewer` by Erik Kothe). Uses
 %%% request pgnviewer /a/partien/1-live.pgn /b/partien/1-live.pgn %%%
 ```
 
-Does not replace the tournament live pages that still use `ltpgnviewer` /
-`pgn4web`.
+Tournament liveboards pages call this viewer.
+
+## Interactive game viewer
+
+Single-game board using the same `chessboard.js` pieces and live refresh
+as the PGN viewer. Tournament game pages call it from PHP.
 
 ## How do I get set up?
 
