@@ -84,7 +84,7 @@
 .boardplayer .teamname, .boardplayer .board, .boardplayer .clock{vertical-align: top;}
 .gameResult span{font-weight: bold;}
 .boardview{margin: 0px 0 5px;}
-span.clock{font-size: 12px;float: right;}
+span.clock{font-size: 12px;float: right;min-width: 2.75rem;text-align: right;font-variant-numeric: tabular-nums;}
 span.teamname { font-size: 12px; font-weight: bold;}
 span.board{ font-size: 12px; }
 .boardergebnis{float:right;font-weight:bold;margin-left: 10px;}
