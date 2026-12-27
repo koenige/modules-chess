@@ -32,6 +32,7 @@ $(document).ready(function() {
 		showNotation: false,
 		onChange: markLastMove
 	});
+	syncRowsToBoard();
 	loadPgn(chessGameViewerConfig.pgn || '');
 	bindControls();
 	applyHash(true);
@@ -44,6 +45,7 @@ $(document).ready(function() {
 	$(window).on('resize', function() {
 		if (board && typeof board.resize === 'function') {
 			board.resize();
+			syncRowsToBoard();
 			markLastMove();
 		}
 	});
@@ -181,6 +183,15 @@ function markLastMove() {
 	if (!move) return;
 	boardEl.find('.square-' + move.from).addClass('move-highlight');
 	boardEl.find('.square-' + move.to).addClass('move-highlight');
+}
+
+function syncRowsToBoard() {
+	var inner = document.querySelector('#board [class^="board-"]');
+	var viewer = document.querySelector('.chess-gameviewer');
+	if (!inner || !viewer) return;
+	var width = inner.getBoundingClientRect().width;
+	if (!width) return;
+	viewer.style.setProperty('--board-width', width + 'px');
 }
 
 function togglePlay() {

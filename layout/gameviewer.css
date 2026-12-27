@@ -15,6 +15,9 @@
 	padding: 0;
 	background: transparent;
 }
+.chess-gameviewer .boardtexttop,
+.chess-gameviewer .boardtextbuttom,
+.chess-gameviewer .boardbutton{width: var(--board-width, auto);}
 .chess-gameviewer .boardtexttop{padding-bottom: 5px;}
 .chess-gameviewer .boardview{margin: 0 0 5px;}
 .chess-gameviewer .boardbutton{flex-wrap: wrap;}
