@@ -470,7 +470,7 @@ function getGametextTop(g, gameid) {
 
 	// clock floats before the team text, so it stays on line 2 when the header is cut to 3 lines
 	var clockHtml = (typeof pgnData[gameid]['BlackClock'] != 'undefined') ? '<span class="clock"><span class="BlackClock" id="BlackClock'+gameid+'">'+pgnData[gameid]['BlackClock']+'</span></span>' : '';
-	var gameHeaderText = '<div class="boardplayer"><span class="boardergebnis">'+result+'</span><span class="schwarz" title="' + viewerText.black + '"></span><strong>' + h.Black + '</strong> ' + h.BlackElo + ((h.BlackTeam != undefined) ? '<br>' + clockHtml + '<span class="teamname">' + h.BlackTeam + '</span>' : clockHtml) + ((h.Board != undefined) ? ' <span class="board"> - ' + viewerText.board + ' ' + h.Board + '</span>' : '');
+	var gameHeaderText = '<div class="boardplayer"><span class="boardergebnis">'+result+'</span><span class="schwarz" title="' + viewerText.black + '"></span><strong>' + h.Black + '</strong>' + pgnPlayerRating(h.BlackElo) + ((h.BlackTeam != undefined) ? '<br>' + clockHtml + '<span class="teamname">' + h.BlackTeam + '</span>' : clockHtml) + ((h.Board != undefined) ? ' <span class="board"> - ' + viewerText.board + ' ' + h.Board + '</span>' : '');
 	return gameHeaderText + '</div>';
 }
 
@@ -485,7 +485,7 @@ function getGametextButton(g, gameid) {
 	}
 
 	var clockHtml = (typeof pgnData[gameid]['WhiteClock'] != 'undefined') ? '<span class="clock"><span class="WhiteClock" id="WhiteClock'+gameid+'">'+pgnData[gameid]['WhiteClock']+'</span></span>' : '';
-	var gameHeaderText = '<div class="boardplayer"><span class="boardergebnis">'+result+'</span><span class="weiss" title="' + viewerText.white + '"></span><strong>' + h.White + '</strong> ' + h.WhiteElo + ((h.WhiteTeam != undefined) ? '<br>' + clockHtml + '<span class="teamname">' + h.WhiteTeam + '</span>' : clockHtml) + ((h.Board != undefined) ? '<span class="board"> - ' + viewerText.board + ' ' + h.Board + '</span>' : '');
+	var gameHeaderText = '<div class="boardplayer"><span class="boardergebnis">'+result+'</span><span class="weiss" title="' + viewerText.white + '"></span><strong>' + h.White + '</strong>' + pgnPlayerRating(h.WhiteElo) + ((h.WhiteTeam != undefined) ? '<br>' + clockHtml + '<span class="teamname">' + h.WhiteTeam + '</span>' : clockHtml) + ((h.Board != undefined) ? '<span class="board"> - ' + viewerText.board + ' ' + h.Board + '</span>' : '');
 	gameHeaderText += '</div>';
 
 	var pgn = g.pgn();
@@ -515,6 +515,12 @@ function getGametextButton(g, gameid) {
 	}else{
 		return gameHeaderText + '<div class="gameNotation gameMoves-'+ gameid +'"></div>';
 	}
+}
+
+function pgnPlayerRating(elo) {
+	if (elo == undefined) return '';
+	if (elo === '') return '';
+	return ' ' + elo;
 }
 
 function goToMove(ply, gameid) {
