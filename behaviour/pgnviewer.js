@@ -51,12 +51,8 @@ $( document ).ready(function() {
 	boardResizeInit();
 	notationInit();
 	gameChooserInit();
-	var gameids = pgnStartGameIds();
-	if (!gameids.length) return;
-	var limit = pgnStartLimit(gameids.length);
-	for (var i = 0; i < limit; i++) {
-		gameShow(gameids[i]);
-	}
+	gameHashInit();
+	gameSelectionStart();
 	getAjaxRequest(false);
 });
 
@@ -77,6 +73,226 @@ function pgnStartGameIds() {
 function pgnStartLimit(count) {
 	if (count <= maxStartBoards * 2) return count;
 	return maxStartBoards;
+}
+
+function gameDefaultIds() {
+	var gameids = pgnStartGameIds();
+	return gameids.slice(0, pgnStartLimit(gameids.length));
+}
+
+function gameSelectionStart() {
+	var gameids = gameIdsFromHash(location.hash);
+	if (gameids === null) gameids = gameDefaultIds();
+	gameSelectionApply(gameids);
+}
+
+function gameHashInit() {
+	window.addEventListener('hashchange', gameHashApply);
+	window.addEventListener('popstate', gameHashApply);
+}
+
+function gameHashApply() {
+	var gameids = gameIdsFromHash(location.hash);
+	if (gameids === null) gameids = gameDefaultIds();
+	gameSelectionApply(gameids);
+}
+
+function gameSelectionApply(gameids) {
+	var wanted = {};
+	gameids.forEach(function(gameid) {
+		wanted[gameid] = true;
+	});
+	Object.keys(shownGames).forEach(function(gameid) {
+		if (!wanted[gameid]) gameHide(gameid);
+	});
+	gameids.forEach(gameShow);
+}
+
+/*
+ * write the shortest hash for the current selection; default start has no hash
+ */
+function gameHashWrite() {
+	var hash = gameHashFromShown();
+	var current = gameHashCurrent();
+	if (hash === current) return;
+	var url = location.pathname + location.search + (hash ? '#' + hash : '');
+	history.pushState(null, '', url);
+}
+
+function gameHashRefresh() {
+	if (!location.hash) return;
+	gameHashApply();
+}
+
+function gameHashCurrent() {
+	return decodeURIComponent(String(location.hash || '').replace(/^#/, ''));
+}
+
+/*
+ * hash grammar: tournament[/boards][,tournament[/boards]…]
+ * boards: table, table.board or board, joined by +
+ * empty hash = default start; all = every game; none = no games
+ */
+function gameIdsFromHash(hash) {
+	hash = decodeURIComponent(String(hash || '').replace(/^#/, ''));
+	if (!hash) return null;
+	if (hash === 'none') return [];
+	if (hash === 'all') return pgnStartGameIds();
+	var gameids = [];
+	hash.split(',').forEach(function(part) {
+		gameIdsFromSelection(part).forEach(function(gameid) {
+			if (gameids.indexOf(gameid) === -1) gameids.push(gameid);
+		});
+	});
+	if (!gameids.length) return null;
+	return gameids;
+}
+
+function gameIdsFromSelection(part) {
+	if (!part) return [];
+	if (part === 'all') return pgnStartGameIds();
+	var slash = part.indexOf('/');
+	var tournament = '';
+	var boards = '';
+	if (slash !== -1) {
+		tournament = part.slice(0, slash);
+		boards = part.slice(slash + 1);
+	} else if (pgnHasTournament(part)) {
+		tournament = part;
+	} else if (pgnlink.length === 1) {
+		tournament = pgnTournamentKey(pgnlink[0].id);
+		boards = part;
+	} else {
+		return [];
+	}
+	if (!pgnHasTournament(tournament)) return [];
+	var gameids = pgnTournamentGameIds(tournament);
+	if (!boards) return gameids;
+	return gameids.filter(function(gameid) {
+		return gameBoardMatches(gameid, boards);
+	});
+}
+
+function gameBoardMatches(gameid, boards) {
+	var board = pgnGameBoard(gameid);
+	var tokens = boards.split('+');
+	for (var i = 0; i < tokens.length; i++) {
+		if (gameBoardMatchesToken(board, tokens[i])) return true;
+	}
+	return false;
+}
+
+function gameBoardMatchesToken(board, token) {
+	if (!token) return false;
+	if (board === token) return true;
+	if (token.indexOf('.') !== -1) return false;
+	return board.indexOf(token + '.') === 0;
+}
+
+function gameHashFromShown() {
+	var shown = pgnShownGameIds();
+	if (!shown.length) return 'none';
+	if (pgnGameIdsEqual(shown, gameDefaultIds())) return '';
+	if (pgnGameIdsEqual(shown, pgnStartGameIds())) return 'all';
+	var parts = [];
+	pgnTournamentKeys().forEach(function(tournament) {
+		var tournamentShown = shown.filter(function(gameid) {
+			return pgnData[gameid] && pgnData[gameid]['Tournament'] === tournament;
+		});
+		if (!tournamentShown.length) return;
+		parts.push(gameHashTournament(tournament, tournamentShown));
+	});
+	return parts.join(',');
+}
+
+function gameHashTournament(tournament, shown) {
+	var games = pgnTournamentGameIds(tournament);
+	var omitTournament = pgnlink.length === 1;
+	if (shown.length === games.length) return omitTournament ? 'all' : tournament;
+	var boards = gameHashBoards(games, shown);
+	if (omitTournament) return boards;
+	return tournament + '/' + boards;
+}
+
+function gameHashBoards(games, shown) {
+	var shownSet = {};
+	shown.forEach(function(gameid) {
+		shownSet[gameid] = true;
+	});
+	var tokens = [];
+	var used = {};
+	games.forEach(function(gameid) {
+		if (!shownSet[gameid] || used[gameid]) return;
+		var board = pgnGameBoard(gameid);
+		var table = pgnBoardTable(board);
+		if (table && pgnTableFullyShown(games, shownSet, table)) {
+			tokens.push(table);
+			games.forEach(function(other) {
+				if (pgnBoardTable(pgnGameBoard(other)) === table) used[other] = true;
+			});
+			return;
+		}
+		tokens.push(board);
+		used[gameid] = true;
+	});
+	return tokens.join('+');
+}
+
+function pgnShownGameIds() {
+	return pgnStartGameIds().filter(function(gameid) {
+		return !!shownGames[gameid];
+	});
+}
+
+function pgnGameIdsEqual(left, right) {
+	if (left.length !== right.length) return false;
+	var rightSet = {};
+	right.forEach(function(gameid) {
+		rightSet[gameid] = true;
+	});
+	for (var i = 0; i < left.length; i++) {
+		if (!rightSet[left[i]]) return false;
+	}
+	return true;
+}
+
+function pgnTournamentKeys() {
+	return pgnlink.map(function(item) {
+		return pgnTournamentKey(item.id);
+	});
+}
+
+function pgnHasTournament(tournament) {
+	return pgnTournamentKeys().indexOf(tournament) !== -1;
+}
+
+function pgnTournamentGameIds(tournament) {
+	return pgnStartGameIds().filter(function(gameid) {
+		return pgnData[gameid] && pgnData[gameid]['Tournament'] === tournament;
+	});
+}
+
+function pgnGameBoard(gameid) {
+	var data = pgnData[gameid] || {};
+	if (data['Board']) return String(data['Board']);
+	if (data['Position']) return String(data['Position']);
+	return '';
+}
+
+function pgnBoardTable(board) {
+	var match = String(board).match(/^([^.]+)\./);
+	return match ? match[1] : '';
+}
+
+function pgnTableFullyShown(games, shownSet, table) {
+	var tableGames = games.filter(function(gameid) {
+		return pgnBoardTable(pgnGameBoard(gameid)) === table;
+	});
+	if (!tableGames.length) return false;
+	for (var i = 0; i < tableGames.length; i++) {
+		if (!shownSet[tableGames[i]]) return false;
+	}
+	return true;
 }
 
 /* Main Functions Begin */
@@ -103,6 +319,7 @@ function gameChooserInit(){
 	jQuery('#gameSelectCont').on('change', 'input[type=checkbox]', function(){
 		if (this.checked) gameShow(this.value);
 		else gameHide(this.value);
+		gameHashWrite();
 		chessPgnViewerTrack('GameChange', 'Change', '');
 	});
 	jQuery('#gameSelectCont').on('click', '.pgnviewer-only', function(){
@@ -112,6 +329,7 @@ function gameChooserInit(){
 			if (gameids.indexOf(gameid) === -1) gameHide(gameid);
 		});
 		gameids.forEach(gameShow);
+		gameHashWrite();
 		chessPgnViewerTrack('GroupChange', 'Change', group.find('legend .label').text());
 		dialog.close();
 	});
@@ -233,6 +451,9 @@ function pgnFromUrl(url, linkId) { 			// analyzes the imported PGN file
 					}
 				}
 				var gameidTemp = pgnGameId(linkId, pgnDataTemp[k], position);
+				pgnDataTemp[k]['LinkId'] = linkId;
+				pgnDataTemp[k]['Tournament'] = pgnTournamentKey(linkId);
+				pgnDataTemp[k]['Position'] = position;
 				pgnData[gameidTemp] = pgnDataTemp[k];
 
 				if(gamesTurnier[pgnDataTemp[k]['Event']] === undefined){
@@ -279,6 +500,11 @@ function pgnFromUrl(url, linkId) { 			// analyzes the imported PGN file
 function pgnGameId(linkId, gameData, position) {
 	var parts = [linkId, gameData['Round'] || '', gameData['Board'] || position];
 	return parts.join('-').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/-+$/, '');
+}
+
+function pgnTournamentKey(linkId) {
+	var parts = String(linkId || '').split('/');
+	return parts[parts.length - 1];
 }
 
 /*
@@ -379,6 +605,7 @@ function newBoard(gameid){
 
 		jQuery("#boardcont"+gameid+" .boardclose").on('click',function(){
 			gameHide($(this).attr('rel'));
+			gameHashWrite();
 			return false;
 		});
 		loadAjaxGame(gameid);
@@ -396,6 +623,7 @@ function getAjaxRequest(loadpgn){
 		pgnlink.forEach(function(item){
 			pgnFromUrl(item.url, item.id);
 		});
+		gameHashRefresh();
 	}
 	$.each( Object.keys(game), function(index, value ){
 		if(value != ''){
@@ -528,7 +756,7 @@ function getGametextButton(g, gameid) {
 				s = s.replace(new RegExp("K", 'g'),"♔");
 				m = s.split(/\s+/);
 				for (var j = 0, ll = m.length; j < ll; ++j) {
-					m[j] = '<span class="gameMove' + (i + j - 1) + '-' + gameid + '"><a id="myLink" href="#" onclick="goToMove(' + (i + j - 1) + ',\''+ gameid +'\');return false;">' + m[j] + '</a></span>';
+					m[j] = '<span class="gameMove' + (i + j - 1) + '-' + gameid + '"><a id="myLink" href="javascript:void(0)" onclick="goToMove(' + (i + j - 1) + ',\''+ gameid +'\');return false;">' + m[j] + '</a></span>';
 				}
 				s = m.join(' ');
 			}
