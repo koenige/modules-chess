@@ -1,0 +1,57 @@
+/**
+ * chess module
+ * single-game viewer
+ *
+ * Part of »Zugzwang Project«
+ * https://www.zugzwang.org/modules/chess
+ *
+ * @author Gustaf Mossakowski <gustaf@koenige.org>
+ * @copyright Copyright © 2026 Gustaf Mossakowski
+ * @license http://opensource.org/licenses/lgpl-3.0.html LGPL-3.0
+ */
+
+.chess-gameviewer .boarditem{
+	display: block;
+	padding: 0;
+	background: transparent;
+}
+.chess-gameviewer .boardtexttop{padding-bottom: 5px;}
+.chess-gameviewer .boardview{margin: 0 0 5px;}
+.chess-gameviewer .boardbutton{flex-wrap: wrap;}
+.chess-gameviewer .boardplay{
+	display: inline-flex;
+	align-items: center;
+	gap: .5em;
+	margin-left: auto;
+}
+.chess-gameviewer .btnPlay{
+	min-width: 1.9em;
+	height: 1.9em;
+	margin: 0;
+	padding: 0 .4em;
+	border: 1px solid #bbb;
+	border-radius: 4px;
+	background: #f6f6f6;
+	color: #333;
+	font: inherit;
+	font-size: 15px;
+	line-height: 1;
+	cursor: pointer;
+}
+.chess-gameviewer .btnPlay:hover{background: #e8e8e8;color: #000;}
+.chess-gameviewer .boardspeed{
+	display: inline-flex;
+	align-items: center;
+	gap: .35em;
+	font-size: 13px;
+}
+.chess-gameviewer .boardspeed select{font: inherit;}
+.PgnMoveText strong.curmove{background:#F3F315;font-weight:bold;}
+
+/* theme zeroes .text side padding below 640px */
+@media screen and (max-width: 640px) {
+	.chess-gameviewer {
+		padding-left: .75rem;
+		padding-right: .75rem;
+	}
+}

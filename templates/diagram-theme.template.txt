@@ -1,0 +1,38 @@
+# chess module
+# template for diagram with piece theme images
+#
+# Part of »Zugzwang Project«
+# https://www.zugzwang.org/modules/chess
+#
+# @author Gustaf Mossakowski <gustaf@koenige.org>
+# @copyright Copyright © 2026 Gustaf Mossakowski
+# @license http://opensource.org/licenses/lgpl-3.0.html LGPL-3.0
+#
+%%% if fen_invalid %%%
+<p class="error">%%% text FEN not valid %%%</p>
+
+%%% else %%%
+<table summary="%%% text Position on the chessboard %%%" class="board">
+%%% if white_to_move %%%
+<caption align="bottom" class="to-move">%%% if caption %%%%%% item caption %%%%%% else %%%%%% text White to move %%%%%% endif %%%</caption>
+%%% elseif black_to_move %%%
+<caption align="top" class="to-move">%%% if caption %%%%%% item caption %%%%%% else %%%%%% text Black to move %%%%%% endif %%%</caption>
+%%% endif %%%
+<tfoot>
+<tr><td>&nbsp;&nbsp;</td>
+%%% loop letters %%%
+<th>%%% item letter %%%</th>
+%%% loop end %%%
+</tr>
+</tfoot>
+<tbody>
+%%% loop rows %%%
+<tr>
+<th>%%% item no %%%&nbsp;</th>
+%%% loop cells %%%
+<td%%% item class " class='%s'" %%%>%%% if piece_src %%%<img src="%%% item piece_src %%%" alt="%%% item alt %%%" title="%%% item title %%%" width="30" height="30">%%% endif %%%</td>
+%%% loop end %%%</tr>
+%%% loop end %%%
+</tbody>
+</table>
+%%% endif %%%

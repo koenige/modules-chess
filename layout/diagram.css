@@ -1,0 +1,17 @@
+/**
+ * chess module
+ * Piece theme diagrams
+ *
+ * Part of »Zugzwang Project«
+ * https://www.zugzwang.org/modules/chess
+ *
+ * @author Gustaf Mossakowski <gustaf@koenige.org>
+ * @copyright Copyright © 2026 Gustaf Mossakowski
+ * @license http://opensource.org/licenses/lgpl-3.0.html LGPL-3.0
+ */
+
+table.board { border-collapse: collapse; }
+table.board td { width: 30px; height: 30px; padding: 0; }
+table.board td.light { background: #f0d9b5; }
+table.board td.dark { background: #b58863; }
+table.board img { display: block; width: 30px; height: 30px; }

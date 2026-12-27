@@ -1,0 +1,60 @@
+# chess module
+# HTML output: interactive single-game board
+#
+# Part of »Zugzwang Project«
+# https://www.zugzwang.org/modules/chess
+#
+# @author Gustaf Mossakowski <gustaf@koenige.org>
+# @copyright Copyright © 2026 Gustaf Mossakowski
+# @license http://opensource.org/licenses/lgpl-3.0.html LGPL-3.0
+#
+<div class="chess-gameviewer">
+<div class="boarditem" id="boardcont">
+  <div class="boardtexttop" id="game-dataTop">
+    <div class="boardplayer"><span class="schwarz" title="%%% text Black %%%"></span><strong>%%% item black %%%</strong>%%% item BlackClock " <span class='clock'><span class='BlackClock'>%s</span></span>" %%%</div>
+  </div>
+  <div class="boardview" id="board">%%% item diagram %%%</div>
+  <div class="boardtextbuttom" id="game-data">
+    <div class="boardplayer"><span class="weiss" title="%%% text White %%%"></span><strong>%%% item white %%%</strong>%%% item WhiteClock " <span class='clock'><span class='WhiteClock'>%s</span></span>" %%%</div>
+  </div>
+  <div class="boardbutton" id="board-buttons">
+    <span class="boardnav">
+      <button title="%%% text Go to start %%%" aria-label="%%% text Go to start %%%" type="button" class="btnStart">«</button>
+      <button title="%%% text Previous move %%%" aria-label="%%% text Previous move %%%" type="button" class="btnPrevious">‹</button>
+      <button title="%%% text Next move %%%" aria-label="%%% text Next move %%%" type="button" class="btnNext">›</button>
+      <button title="%%% text Go to end %%%" aria-label="%%% text Go to end %%%" type="button" class="btnEnd">»</button>
+    </span>
+    <span class="boardplay">
+      <button title="%%% text Play game %%%" aria-label="%%% text Play game %%%" type="button" class="btnPlay">▶</button>
+      <label class="boardspeed">%%% text Speed %%%
+        <select class="btnSpeed">
+          <option value="1000">%%% text fast %%%</option>
+          <option value="2000" selected>%%% text medium %%%</option>
+          <option value="3000">%%% text slow %%%</option>
+        </select>
+      </label>
+    </span>
+  </div>
+</div>
+</div>
+
+<script type="text/javascript">
+var chessGameViewerConfig = {
+	pieceTheme: "%%% item piece_theme %%%",
+	refreshSeconds: %%% item refresh_seconds %%%,
+	pgnUrl: "%%% item pgn_url %%%",
+	jsonUrl: "%%% item json_url %%%",
+	live: %%% if live %%%true%%% else %%%false%%% endif %%%,
+	pgn: %%% item pgn_json %%%,
+	text: {
+		pause: "%%% text Pause game %%%",
+		play: "%%% text Play game %%%"
+	}
+};
+</script>
+%%% if with_jquery %%%
+<script src="%%% setting behaviour_path %%%/jquery/jquery.min.js"></script>
+%%% endif %%%
+<script src="%%% setting behaviour_path %%%/chessboardjs/releases/0.3.0/js/chessboard-0.3.0.min.js"></script>
+<script src="%%% setting behaviour_path %%%/chess.js/chess.min.js"></script>
+%%% script chess/gameviewer.js %%%

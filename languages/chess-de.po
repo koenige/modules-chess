@@ -224,3 +224,27 @@ msgstr "unbekannt"
 #: templates/pgnviewer.template.txt:56
 msgid "White"
 msgstr "Weiß"
+
+#: templates/gameviewer.template.txt:29
+msgid "Play game"
+msgstr "Partie abspielen"
+
+#: templates/gameviewer.template.txt:31
+msgid "Speed"
+msgstr "Tempo"
+
+#: templates/gameviewer.template.txt:33
+msgid "fast"
+msgstr "schnell"
+
+#: templates/gameviewer.template.txt:34
+msgid "medium"
+msgstr "mittel"
+
+#: templates/gameviewer.template.txt:35
+msgid "slow"
+msgstr "langsam"
+
+#: templates/gameviewer.template.txt:48
+msgid "Pause game"
+msgstr "Pause"

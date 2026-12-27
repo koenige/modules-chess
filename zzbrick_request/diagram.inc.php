@@ -2,7 +2,7 @@
 
 /**
  * chess module
- * convert FEN string to diagram with GIFs
+ * convert FEN string to diagram with GIFs or piece theme images
  *
  * Part of »Zugzwang Project«
  * http://www.zugzwang.org/modules/chess
@@ -51,6 +51,12 @@ function mod_chess_diagram($params, $settings) {
 	$data['halfmoves'] = isset($fen_array[4]) ? $fen_array[4] : false;
 	$data['moves'] = isset($fen_array[5]) ? $fen_array[5] : false;
 	$data['fen'] = $fen;
+	$data['theme'] = (($settings['pieces'] ?? '') === 'theme');
+	$piece_theme = $settings['piece_theme'] ?? wrap_setting('chess_pgnviewer_piece_theme');
+	$page = [];
+	if ($data['theme']) {
+		$page['head'] = wrap_template('diagram-head');
+	}
 	
 	// allgemeine Definitionen
 	
@@ -125,6 +131,8 @@ function mod_chess_diagram($params, $settings) {
 					// @todo rename pieces to use English abbreviations
 					if ($piece = mf_chess_piece_short($field, 'de')) {
 						$cell['src'] = (ctype_upper($field) ? 'w' : 's').$piece;
+						$cell['piece'] = mf_chess_piece_id($field);
+						$cell['piece_src'] = str_replace('{piece}', $cell['piece'], $piece_theme);
 						$cell['alt'] = $field;
 						$cell['title'] = mf_chess_piece_title($field);
 						break;
@@ -149,7 +157,7 @@ function mod_chess_diagram($params, $settings) {
 					if (!$settings['check']) break;
 					wrap_error(['FEN invalid: %s (Symbol %s)', ['values' => [$fen, $field]]]);
 					$data['fen_invalid'] = true;
-					$page['text'] = wrap_template('diagram', $data);
+					$page['text'] = wrap_template($data['theme'] ? 'diagram-theme' : 'diagram', $data);
 					return $page;
  			}
 			if ($field_count === 0) {
@@ -158,6 +166,10 @@ function mod_chess_diagram($params, $settings) {
 			} else {
 				$cell['field'] = $field_bottom_right;
 				$field_count = 0;
+			}
+			if ($data['theme']) {
+				$square = ($cell['field'] === $field_top_right) ? 'light' : 'dark';
+				$cell['class'] = trim(($cell['class'] ?? '').' '.$square);
 			}
 			if (!empty($attr[$no][$j])) {
 				sort($attr[$no][$j]);
@@ -195,6 +207,6 @@ function mod_chess_diagram($params, $settings) {
 		}
 	}
 	
-	$page['text'] = wrap_template('diagram', $data);
+	$page['text'] = wrap_template(!empty($data['theme']) ? 'diagram-theme' : 'diagram', $data);
 	return $page;
 }

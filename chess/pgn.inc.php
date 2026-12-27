@@ -304,7 +304,7 @@ function mf_chess_pgn_to_html($pgn, $extra_comment = []) {
 			$game['html'] .= mf_chess_pgn_nag($move).' ';
 		} else {
 			if (!$variant) {
-				$game['html'] .= '<a href="javascript:SetMove('.$game['move'].',0)"><b>';
+				$game['html'] .= '<a href="#'.$game['move'].'" id="halbzug'.$game['move'].'"><b>';
 				$game['pgn'] .= $move.' ';
 			}
 			$game['html'] .= mf_chess_pgn_translate_pieces($move);
