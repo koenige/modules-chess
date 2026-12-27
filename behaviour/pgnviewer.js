@@ -404,9 +404,28 @@ function getAjaxRequest(loadpgn){
 	});
 
 	jQuery(".refreshloader").hide();
-	jQuery("#refreshcountdown").show();
+	if (pgnHasLiveGames()) {
+		jQuery("#refreshcountdown").show();
+		jQuery(".refreshcountdown-cont").show();
+	} else {
+		jQuery("#refreshcountdown").hide();
+		jQuery(".refreshcountdown-cont").hide();
+	}
+	// keep polling so a later round can still appear after this one ends
 	countdownStart('refreshcountdown', refreshrate, countdownSeconds, getAjaxRequest);
-	jQuery(".refreshcountdown-cont").show();
+}
+
+/*
+ * true while any loaded game is unfinished, or before games have arrived
+ */
+function pgnHasLiveGames() {
+	var gameids = Object.keys(pgnData);
+	if (!gameids.length) return true;
+	for (var i = 0; i < gameids.length; i++) {
+		var result = pgnData[gameids[i]]['Result'];
+		if (!result || result == '*') return true;
+	}
+	return false;
 }
 
 function loadAjaxGame(gameid) {
