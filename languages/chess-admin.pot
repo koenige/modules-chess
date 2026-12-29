@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Zugzwang Project -- chess module\n"
-"POT-Creation-Date: 2026-11-24 23:01+0000\n"
+"POT-Creation-Date: 2026-12-29 08:23+0000\n"
 "PO-Revision-Date: \n"
 "Language-Team: \n"
 "Language: en\n"
@@ -56,6 +56,6 @@ msgstr ""
 msgid "Unable to find game %s in file %s"
 msgstr ""
 
-#: zzbrick_request/diagram.inc.php:150
+#: zzbrick_request/diagram.inc.php:158
 msgid "FEN invalid: %s (Symbol %s)"
 msgstr ""

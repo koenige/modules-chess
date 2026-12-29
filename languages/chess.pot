@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Zugzwang Project -- chess module\n"
-"POT-Creation-Date: 2026-11-24 22:44+0000\n"
+"POT-Creation-Date: 2026-12-29 08:23+0000\n"
 "PO-Revision-Date: \n"
 "Language-Team: \n"
 "Language: en\n"
@@ -125,19 +125,78 @@ msgid "black pawn"
 msgstr ""
 
 #: templates/diagram.template.txt:12
+#: templates/diagram-theme.template.txt:12
 msgid "FEN not valid"
 msgstr ""
 
 #: templates/diagram.template.txt:15
+#: templates/diagram-theme.template.txt:15
 msgid "Position on the chessboard"
 msgstr ""
 
 #: templates/diagram.template.txt:17
+#: templates/diagram-theme.template.txt:17
 msgid "White to move"
 msgstr ""
 
 #: templates/diagram.template.txt:19
+#: templates/diagram-theme.template.txt:19
 msgid "Black to move"
+msgstr ""
+
+#: templates/gameviewer.template.txt:14
+#: templates/pgnviewer.template.txt:45
+msgid "Black"
+msgstr ""
+
+#: templates/gameviewer.template.txt:18
+#: templates/pgnviewer.template.txt:56
+msgid "White"
+msgstr ""
+
+#: templates/gameviewer.template.txt:22
+#: templates/pgnviewer.template.txt:54
+msgid "Go to start"
+msgstr ""
+
+#: templates/gameviewer.template.txt:23
+#: templates/pgnviewer.template.txt:51
+msgid "Previous move"
+msgstr ""
+
+#: templates/gameviewer.template.txt:24
+#: templates/pgnviewer.template.txt:49
+msgid "Next move"
+msgstr ""
+
+#: templates/gameviewer.template.txt:25
+#: templates/pgnviewer.template.txt:53
+msgid "Go to end"
+msgstr ""
+
+#: templates/gameviewer.template.txt:28
+#: templates/gameviewer.template.txt:51
+msgid "Play game"
+msgstr ""
+
+#: templates/gameviewer.template.txt:29
+msgid "Speed"
+msgstr ""
+
+#: templates/gameviewer.template.txt:31
+msgid "fast"
+msgstr ""
+
+#: templates/gameviewer.template.txt:32
+msgid "medium"
+msgstr ""
+
+#: templates/gameviewer.template.txt:33
+msgid "slow"
+msgstr ""
+
+#: templates/gameviewer.template.txt:50
+msgid "Pause game"
 msgstr ""
 
 #: templates/pgnviewer.template.txt:16
@@ -161,10 +220,6 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: templates/pgnviewer.template.txt:45
-msgid "Black"
-msgstr ""
-
 #: templates/pgnviewer.template.txt:46
 msgid "Board"
 msgstr ""
@@ -177,68 +232,24 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
-#: templates/pgnviewer.template.txt:49
-msgid "Next move"
-msgstr ""
-
 #: templates/pgnviewer.template.txt:50
 msgid "Show only these"
-msgstr ""
-
-#: templates/pgnviewer.template.txt:51
-msgid "Previous move"
 msgstr ""
 
 #: templates/pgnviewer.template.txt:52
 msgid "sec"
 msgstr ""
 
-#: templates/pgnviewer.template.txt:53
-msgid "Go to end"
-msgstr ""
-
-#: templates/pgnviewer.template.txt:54
-msgid "Go to start"
-msgstr ""
-
 #: templates/pgnviewer.template.txt:55
 msgid "unknown"
 msgstr ""
 
-#: templates/pgnviewer.template.txt:56
-msgid "White"
-msgstr ""
-
-#: templates/gameviewer.template.txt:29
-msgid "Play game"
-msgstr ""
-
-#: templates/gameviewer.template.txt:31
-msgid "Speed"
-msgstr ""
-
-#: templates/gameviewer.template.txt:33
-msgid "fast"
-msgstr ""
-
-#: templates/gameviewer.template.txt:34
-msgid "medium"
-msgstr ""
-
-#: templates/gameviewer.template.txt:35
-msgid "slow"
-msgstr ""
-
-#: templates/gameviewer.template.txt:48
-msgid "Pause game"
-msgstr ""
-
-#: zzbrick_request/diagram.inc.php:137
+#: zzbrick_request/diagram.inc.php:145
 msgctxt "Extra piece"
 msgid "white %s"
 msgstr ""
 
-#: zzbrick_request/diagram.inc.php:143
+#: zzbrick_request/diagram.inc.php:151
 msgctxt "Extra piece"
 msgid "black %s"
 msgstr ""
