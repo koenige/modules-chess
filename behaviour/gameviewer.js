@@ -96,9 +96,22 @@ function navigateKeys(event) {
 
 function loadPgn(pgn) {
 	game = new Chess();
-	game.load_pgn(pgn, {newline_char: '\n', sloppy: true});
+	try {
+		game.loadPgn(chessPgnWithoutComments(pgn));
+	} catch (error) {
+		// no reset: keep the moves before an illegal move
+		console.log(error);
+	}
 	gameHistory = game.history({verbose: true});
 	readClocks(pgn);
+}
+
+/*
+ * chess.js 1.4 accepts only one brace comment per move; live PGNs often have
+ * both [%clk] and [%emt]
+ */
+function chessPgnWithoutComments(pgn) {
+	return String(pgn || '').replace(/\{[^}]*\}/g, ' ');
 }
 
 function currentHalfMove() {
@@ -127,7 +140,12 @@ function goToHalfMove(halfMove, writeHash) {
 	if (halfMove > gameHistory.length) halfMove = gameHistory.length;
 	game.reset();
 	for (var i = 0; i < halfMove; i++) {
-		game.move(gameHistory[i].san);
+		try {
+			game.move(gameHistory[i].san);
+		} catch (error) {
+			console.log(error);
+			break;
+		}
 	}
 	currentPly = halfMove - 1;
 	board.position(game.fen());

@@ -10,7 +10,9 @@ Integrate chess positions via FEN strings or chess games via PGN.
 
 Multi-board viewer (ported from TYPO3 `ek_pgn_viewer` by Erik Kothe). Uses
 `chessboard.js` and `chess.js` from `/_behaviour/chessboardjs` and
-`/_behaviour/chess.js`.
+`/_behaviour/chess.js`. Install `chess.js` on the development server on the
+maintenance page, under “JavaScript Libraries”. Compatible and tested versions
+are defined in `configuration/libraries.cfg`.
 
 ```
 %%% request pgnviewer /2024/dem-u18/partien/1-live.pgn %%%
@@ -27,6 +29,8 @@ as the PGN viewer. Tournament game pages call it from PHP.
 ## How do I get set up?
 
 * Install as a Module in folder `_inc/modules/chess`
+* Install `chess.js` from the maintenance page “JavaScript Libraries” into
+  `www/_behaviour/chess.js`
 
 ## Who do I talk to?
 

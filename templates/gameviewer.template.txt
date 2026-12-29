@@ -56,5 +56,8 @@ var chessGameViewerConfig = {
 <script src="%%% setting behaviour_path %%%/jquery/jquery.min.js"></script>
 %%% endif %%%
 <script src="%%% setting behaviour_path %%%/chessboardjs/releases/0.3.0/js/chessboard-0.3.0.min.js"></script>
-<script src="%%% setting behaviour_path %%%/chess.js/chess.min.js"></script>
-%%% script chess/gameviewer.js %%%
+<script type="module">
+import { Chess } from "%%% setting behaviour_path %%%/chess.js/dist/esm/chess.js";
+window.Chess = Chess;
+</script>
+%%% script chess/gameviewer.js defer %%%

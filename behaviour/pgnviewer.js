@@ -526,7 +526,7 @@ function newBoardFromHTML(gameid, pgn){
 
 function loadGame(gameid) {
 	game[gameid] = new Chess();
-	game[gameid].load_pgn(pgnData[gameid]["PGN"].join('\n'), {newline_char:'\n',sloppy:true});
+	chessLoadPgn(game[gameid], pgnData[gameid]["PGN"].join('\n'));
 	$("#game"+gameid+"-dataTop").html(getGametextTop(game[gameid], gameid));
 	$("#game"+gameid+"-data").html(getGametextButton(game[gameid], gameid));
 	gameHistory[gameid] = game[gameid].history({verbose: true});
@@ -586,7 +586,7 @@ function newBoard(gameid){
 		$('#board'+gameid+'-buttons .btnNext').on('click', function() {
 			if (currentPly[$(this).attr("rel")] < gameHistory[$(this).attr("rel")].length - 1) {
 				currentPly[$(this).attr("rel")]++;
-				game[$(this).attr("rel")].move(gameHistory[$(this).attr("rel")][currentPly[$(this).attr("rel")]].san);
+				chessPlaySan(game[$(this).attr("rel")], gameHistory[$(this).attr("rel")][currentPly[$(this).attr("rel")]].san);
 				board[$(this).attr("rel")].position(game[$(this).attr("rel")].fen());
 				jQuery(".gameMoves-"+$(this).attr("rel")+" > span").removeClass("curmove");
 				jQuery(".gameMove"+currentPly[$(this).attr("rel")]+"-"+$(this).attr("rel")).addClass("curmove");
@@ -596,7 +596,7 @@ function newBoard(gameid){
 		$('#board'+gameid+'-buttons .btnEnd').on('click', function() {
 			while (currentPly[$(this).attr("rel")] < gameHistory[$(this).attr("rel")].length - 1) {
 				currentPly[$(this).attr("rel")]++;
-				game[$(this).attr("rel")].move(gameHistory[$(this).attr("rel")][currentPly[$(this).attr("rel")]].san);
+				chessPlaySan(game[$(this).attr("rel")], gameHistory[$(this).attr("rel")][currentPly[$(this).attr("rel")]].san);
 			}
 			board[$(this).attr("rel")].position(game[$(this).attr("rel")].fen());
 			jQuery(".gameMoves-"+$(this).attr("rel")+" > span").removeClass("curmove");
@@ -662,10 +662,10 @@ function loadAjaxGame(gameid) {
 
 	var plyBefore = gameHistory[gameid] ? gameHistory[gameid].length : 0;
 
-	game[gameid].load_pgn(pgnData[gameid]["PGN"].join('\n'), {newline_char:'\n',sloppy:true});
+	chessLoadPgn(game[gameid], pgnData[gameid]["PGN"].join('\n'));
 
-	var h = game[gameid].header();
-	if(h.Result == '*'){
+	var h = game[gameid].getHeaders();
+	if(pgnGameResult(gameid, h) == '*'){
 		pgnData[gameid]['Live'] = true;
 	}else{
 		pgnData[gameid]['Live'] = false;
@@ -710,12 +710,13 @@ function pgnClockTicks(clock) {
 }
 
 function getGametextTop(g, gameid) {
-	var h = g.header();
+	var h = g.getHeaders();
 
-	if(h.Result == '*')
-		var result = '';
+	var result = pgnGameResult(gameid, h);
+	if(result == '*')
+		result = '';
 	else{
-		var result = h.Result.split("-");
+		result = result.split("-");
 		result = result[1];
 	}
 
@@ -726,12 +727,13 @@ function getGametextTop(g, gameid) {
 }
 
 function getGametextButton(g, gameid) {
-	var h = g.header();
+	var h = g.getHeaders();
 
-	if(h.Result == '*')
-		var result = '';
+	var result = pgnGameResult(gameid, h);
+	if(result == '*')
+		result = '';
 	else{
-		var result = h.Result.split("-");
+		result = result.split("-");
 		result = result[0];
 	}
 
@@ -768,6 +770,14 @@ function getGametextButton(g, gameid) {
 	}
 }
 
+/*
+ * result from the PGN header; chess.js replaces it with the termination marker
+ * after the moves, which may still be * for a finished game
+ */
+function pgnGameResult(gameid, header) {
+	return pgnData[gameid]['Result'] || header.Result;
+}
+
 function pgnBoardHtml(header) {
 	if (header.Board == undefined) return '';
 	return '<div class="board">' + viewerText.board + ' ' + header.Board + '</div>';
@@ -783,7 +793,7 @@ function goToMove(ply, gameid) {
 	if (ply > gameHistory[gameid].length - 1) ply = gameHistory[gameid].length - 1;
 	game[gameid].reset();
 	for (var i = 0; i <= ply; i++) {
-		game[gameid].move(gameHistory[gameid][i].san);
+		chessPlaySan(game[gameid], gameHistory[gameid][i].san);
 	}
 	currentPly[gameid] = i - 1;
 	board[gameid].position(game[gameid].fen());
@@ -865,6 +875,38 @@ function markLastMove(gameid) {
 /* Main Functions End */
 
 /* Helper Functions Begin*/
+/*
+ * chess.js 1.4 accepts only one brace comment per move; live PGNs often have
+ * both [%clk] and [%emt]
+ *
+ * reset first, a syntax error would leave the previous position in place;
+ * no reset on error: keep headers and the moves before an illegal move
+ */
+function chessLoadPgn(chess, pgn) {
+	chess.reset();
+	try {
+		chess.loadPgn(chessPgnWithoutComments(pgn));
+		return true;
+	} catch (error) {
+		console.log(error);
+		return false;
+	}
+}
+
+function chessPgnWithoutComments(pgn) {
+	return String(pgn || '').replace(/\{[^}]*\}/g, ' ');
+}
+
+function chessPlaySan(chess, san) {
+	try {
+		chess.move(san);
+		return true;
+	} catch (error) {
+		console.log(error);
+		return false;
+	}
+}
+
 function prozessLine(temp, label){
 	temp = temp.replace("["+label+" ","");
 	temp = temp.replace("]","");
